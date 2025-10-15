@@ -1,0 +1,168 @@
+openapi: 3.0.3
+info:
+  title: Product Prospector API
+  version: 1.1.0
+  description: >
+    M1 Cérebro – Prospecção de produtos com análise IA e logística global.
+    Moeda padrão USD; campos de logística por região; scoring ponderado (ETA, margem, custo, demanda, concorrência).
+    Multi-loja: escopo por loja via cabeçalho X-Store-Id.
+servers:
+  - url: https://api.example.com/prospector
+security:
+  - oauth2: [prospector.read, prospector.write]
+  - apiKey: []
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/realms/main/protocol/openid-connect/token
+          scopes:
+            prospector.read: Leitura de candidatos e sinais
+            prospector.write: Escrita/ingestão e scoring
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    X-Store-Id:
+      in: header
+      name: X-Store-Id
+      required: false
+      schema: { type: string }
+      description: Escopo de loja
+  schemas:
+    LogisticsEstimate:
+      type: object
+      properties:
+        destination_country: { type: string, example: "US" }
+        destination_region: { type: string, example: "California" }
+        supplier_country: { type: string, example: "CN" }
+        supplier_region: { type: string, example: "Zhejiang" }
+        carrier: { type: string, example: "DHL" }
+        shipping_method: { type: string, example: "Express" }
+        estimated_delivery_days: { type: integer, example: 5 }
+        shipping_cost_usd: { type: number, format: float, example: 12.5 }
+    ProductSignal:
+      type: object
+      required: [source, product_id, title, price, currency, collected_at]
+      properties:
+        store_id: { type: string }
+        source: { type: string, example: "AliExpress" }
+        product_id: { type: string, example: "AX-12345" }
+        title: { type: string }
+        price: { type: number, format: float, example: 25.99 }
+        currency: { type: string, example: "USD" }
+        sales_count: { type: integer, example: 1200 }
+        sales_velocity: { type: number, format: float, example: 50.5 }
+        rating: { type: number, format: float, example: 4.6 }
+        ad_engagement: { type: number, format: float, example: 0.75 }
+        trend_score: { type: number, format: float, example: 0.62 }
+        competitor_count: { type: integer, example: 8 }
+        collected_at: { type: string, format: date-time }
+        logistics: { $ref: "#/components/schemas/LogisticsEstimate" }
+    ProductCandidate:
+      type: object
+      properties:
+        id: { type: string }
+        store_id: { type: string }
+        source_product_id: { type: string }
+        title: { type: string }
+        price_usd: { type: number, format: float }
+        winner_score: { type: number, format: float }
+        margin_estimate: { type: number, format: float }
+        reasons: { type: array, items: { type: string } }
+        logistics: { $ref: "#/components/schemas/LogisticsEstimate" }
+        approved: { type: boolean }
+        approved_at: { type: string, format: date-time }
+    ScoringRequest:
+      type: object
+      properties:
+        weight_eta: { type: number, format: float, default: 0.35 }
+        weight_margin: { type: number, format: float, default: 0.25 }
+        weight_cost: { type: number, format: float, default: 0.15 }
+        weight_demand: { type: number, format: float, default: 0.15 }
+        weight_competition: { type: number, format: float, default: 0.10 }
+        destination_country: { type: string, example: "US" }
+        destination_region: { type: string, example: "California" }
+paths:
+  /signals:
+    post:
+      summary: Ingestão de sinais de produto
+      security:
+        - oauth2: [prospector.write]
+        - apiKey: []
+      parameters:
+        - $ref: "#/components/parameters/X-Store-Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: "#/components/schemas/ProductSignal" }
+      responses:
+        "202":
+          description: Sinais aceitos para processamento
+  /candidates:
+    get:
+      summary: Listar candidatos
+      security:
+        - oauth2: [prospector.read]
+      parameters:
+        - $ref: "#/components/parameters/X-Store-Id"
+        - in: query
+          name: destination_country
+          schema: { type: string }
+        - in: query
+          name: destination_region
+          schema: { type: string }
+        - in: query
+          name: approved
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Lista de candidatos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProductCandidate" }
+  /candidates/{id}:
+    get:
+      summary: Detalhar candidato
+      security:
+        - oauth2: [prospector.read]
+      parameters:
+        - $ref: "#/components/parameters/X-Store-Id"
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Candidato detalhado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductCandidate" }
+  /score:
+    post:
+      summary: Executar scoring IA para destino/região
+      security:
+        - oauth2: [prospector.write]
+      parameters:
+        - $ref: "#/components/parameters/X-Store-Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScoringRequest" }
+      responses:
+        "200":
+          description: Candidatos com pontuação atualizada
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProductCandidate" }

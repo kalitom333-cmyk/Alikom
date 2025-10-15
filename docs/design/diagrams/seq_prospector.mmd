@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  participant Airflow as Airflow (Scheduler)
+  participant PP as Product Prospector Service
+  participant IA as IA (OpenAI/Dialogflow)
+  participant MQ as RabbitMQ
+  participant DB as PostgreSQL
+  participant Ecomm as Shopify/Nuvemshop (Leitura de catálogo/sinais)
+  participant Ads as Ads Libraries (Facebook/TikTok)
+  participant Trends as Google Trends/Marketplaces
+
+  Airflow->>PP: Trigger ETL de sinais (cron)
+  PP->>Ads: Coleta engajamento de anúncios (quando permitido)
+  PP->>Trends: Coleta tendências (quando permitido)
+  PP->>Ecomm: Coleta dados de produtos (vendas/avaliações)
+  PP->>DB: Persistir ProductSignal (normalizado em USD)
+
+  PP->>IA: Análise e scoring (input: sinais + logística)
+  note right of IA: Peso: ETA (menor melhor), margem, custo, demanda, concorrência
+  IA-->>PP: Lista de ProductCandidate com winner_score e razões
+
+  PP->>DB: Persistir ProductCandidate
+  PP->>MQ: Publish product.approved (candidatos aprovados)

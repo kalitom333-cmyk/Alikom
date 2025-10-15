@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  participant User as Cliente
+  participant Bot as Support Bot Service
+  participant KB as Base de Conhecimento
+  participant OO as Order Orchestrator API
+  participant DB as PostgreSQL
+  participant Human as Atendente Humano
+
+  User->>Bot: "Onde está meu pedido?" (order_id)
+  Bot->>KB: Buscar políticas e SLA (placeholders)
+  KB-->>Bot: Políticas/SLA
+  Bot->>OO: GET /orders/{id}/status
+  OO->>DB: Carregar status e ETA por região
+  DB-->>OO: Status, ETA, região, carrier, método
+  OO-->>Bot: Dados do pedido e ETA
+  Bot-->>User: Resposta com status e tempo estimado (ajustado ao SLA)
+  alt caso crítico/insatisfação
+    Bot->>Human: Handoff humano
+  end

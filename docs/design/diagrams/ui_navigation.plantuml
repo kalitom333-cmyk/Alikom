@@ -1,0 +1,36 @@
+@startuml
+title Navegação UI (FSM) – Protótipo
+
+state "App" as App {
+  [*] --> Dashboard
+  state Dashboard
+  state Prospecção as Prospect
+  state Catálogo as Catalog
+  state Pedidos as Orders
+  state Suporte as Support
+  state Configurações as Settings
+
+  Dashboard --> Prospect : clicar "Prospecção"
+  Dashboard --> Catalog : clicar "Catálogo"
+  Dashboard --> Orders : clicar "Pedidos"
+  Dashboard --> Support : clicar "Suporte"
+  Dashboard --> Settings : clicar "Configurações"
+
+  Prospect --> Dashboard : voltar
+  Prospect --> Catalog : aprovar -> publicar
+  Prospect --> Settings : ajustar margens/filtros
+
+  Catalog --> Dashboard : voltar
+  Catalog --> Orders : ver pedidos
+  Catalog --> Settings : ajustar margens
+
+  Orders --> Dashboard : voltar
+  Orders --> Support : dúvidas/status
+  Orders --> Settings : regras
+
+  Support --> Dashboard : voltar
+  Support --> Orders : ver status
+
+  Settings --> Dashboard : voltar
+}
+@enduml

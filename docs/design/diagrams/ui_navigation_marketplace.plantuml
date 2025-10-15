@@ -1,0 +1,52 @@
+@startuml
+title Navegação UI (FSM) – Marketplace Multi-Loja
+
+state "Aplicação" as App {
+  [*] --> Dashboard
+
+  state Dashboard
+  state Marketplace {
+    [*] --> StoresList
+    state StoresList
+    state StoreCreate
+    state StoreDashboard
+    state StoreProducts
+    state StoreOrders
+
+    StoresList --> StoreCreate : clicar "Nova Loja"
+    StoresList --> StoreDashboard : selecionar loja
+    StoreCreate --> StoresList : salvar/voltar
+    StoreDashboard --> StoreProducts : ver produtos
+    StoreDashboard --> StoreOrders : ver pedidos
+    StoreDashboard --> StoresList : voltar
+    StoreProducts --> StoreDashboard : voltar
+    StoreOrders --> StoreDashboard : voltar
+  }
+
+  state Prospecção as Prospect
+  state Catálogo as Catalog
+  state Pedidos as Orders
+  state Suporte as Support
+  state Configurações as Settings
+
+  Dashboard --> Marketplace : clicar "Marketplace"
+  Dashboard --> Prospect : clicar "Prospecção"
+  Dashboard --> Catalog : clicar "Catálogo"
+  Dashboard --> Orders : clicar "Pedidos"
+  Dashboard --> Support : clicar "Suporte"
+  Dashboard --> Settings : clicar "Configurações"
+
+  Marketplace --> Dashboard : voltar
+  Prospect --> Dashboard : voltar
+  Catalog --> Dashboard : voltar
+  Orders --> Dashboard : voltar
+  Support --> Dashboard : voltar
+  Settings --> Dashboard : voltar
+
+  Settings --> Marketplace : gerenciar lojas
+  Settings --> Prospect : ajustar filtros/pesos
+  Settings --> Catalog : margens (5% + 1%)
+  Settings --> Orders : métodos de pagamento (7), SLA
+  Settings --> Support : idioma do chatbot (10 idiomas)
+}
+@enduml

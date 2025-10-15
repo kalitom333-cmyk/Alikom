@@ -1,0 +1,14 @@
+{
+  "delivery_sla": {
+    "Americas": "5-12 dias úteis",
+    "Europe": "6-14 dias úteis",
+    "Asia": "7-15 dias úteis",
+    "Africa": "8-18 dias úteis",
+    "Oceania": "6-16 dias úteis"
+  },
+  "return_policy": {
+    "window_days": 30,
+    "condition": "Produto sem uso e em embalagem original",
+    "refund_timeline_days": 7
+  }
+}

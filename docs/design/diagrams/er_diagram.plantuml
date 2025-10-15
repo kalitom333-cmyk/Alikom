@@ -1,0 +1,143 @@
+@startuml
+title Diagrama ER – Banco de Dados
+
+entity "product_signals" as product_signals {
+  * id : uuid <<PK>>
+  --
+  source : varchar
+  product_id : varchar
+  title : varchar
+  price_usd : numeric
+  currency_original : varchar
+  sales_count : int
+  sales_velocity : numeric
+  rating : numeric
+  ad_engagement : numeric
+  trend_score : numeric
+  competitor_count : int
+  collected_at : timestamptz
+  destination_country : varchar
+  destination_region : varchar
+  supplier_country : varchar
+  supplier_region : varchar
+  carrier : varchar
+  shipping_method : varchar
+  estimated_delivery_days : int
+  shipping_cost_usd : numeric
+}
+
+entity "product_candidates" as product_candidates {
+  * id : uuid <<PK>>
+  --
+  source_product_id : varchar
+  title : varchar
+  price_usd : numeric
+  winner_score : numeric
+  margin_estimate : numeric
+  approved : boolean
+  approved_at : timestamptz
+  logistics_id : uuid <<FK>>
+}
+
+entity "pricing_rules" as pricing_rules {
+  * id : uuid <<PK>>
+  --
+  currency : varchar
+  product_margin_pct : numeric
+  delivery_margin_pct : numeric
+  valid_from : timestamptz
+  valid_to : timestamptz
+}
+
+entity "products" as products {
+  * id : uuid <<PK>>
+  --
+  candidate_id : uuid <<FK>>
+  title : varchar
+  description : text
+  price_usd : numeric
+  listing_status : varchar
+  shopify_listing_id : varchar
+  nuvemshop_listing_id : varchar
+  pricing_rule_id : uuid <<FK>>
+  logistics_id : uuid <<FK>>
+}
+
+entity "logistics_estimates" as logistics_estimates {
+  * id : uuid <<PK>>
+  --
+  destination_country : varchar
+  destination_region : varchar
+  supplier_country : varchar
+  supplier_region : varchar
+  carrier : varchar
+  shipping_method : varchar
+  estimated_delivery_days : int
+  shipping_cost_usd : numeric
+}
+
+entity "suppliers" as suppliers {
+  * id : uuid <<PK>>
+  --
+  name : varchar
+  region : varchar
+  payment_methods_supported : jsonb
+  reliability_score : numeric
+}
+
+entity "orders" as orders {
+  * id : uuid <<PK>>
+  --
+  platform_origin : varchar
+  customer_name : varchar
+  customer_email : varchar
+  destination_country : varchar
+  destination_region : varchar
+  totals_usd : numeric
+  status : varchar
+  tracking_id : varchar
+  eta_days : int
+  supplier_selection_id : uuid <<FK>>
+}
+
+entity "order_items" as order_items {
+  * id : uuid <<PK>>
+  --
+  order_id : uuid <<FK>>
+  product_id : uuid <<FK>>
+  quantity : int
+  price_usd : numeric
+}
+
+entity "supplier_selections" as supplier_selections {
+  * id : uuid <<PK>>
+  --
+  supplier_id : uuid <<FK>>
+  supplier_country : varchar
+  estimated_delivery_days : int
+  shipping_cost_usd : numeric
+  total_cost_usd : numeric
+  margin_check_passed : boolean
+  payment_method_for_supplier : varchar
+}
+
+entity "supplier_payments" as supplier_payments {
+  * id : uuid <<PK>>
+  --
+  order_id : uuid <<FK>>
+  method : varchar
+  amount_usd : numeric
+  status : varchar
+  reconciliation_ref : varchar
+}
+
+product_candidates ||--o{ products : "products.candidate_id -> product_candidates.id"
+pricing_rules ||--o{ products : "products.pricing_rule_id -> pricing_rules.id"
+logistics_estimates ||--o{ products : "products.logistics_id -> logistics_estimates.id"
+logistics_estimates ||--o{ product_candidates : "product_candidates.logistics_id -> logistics_estimates.id"
+orders ||--o{ order_items : "order_items.order_id -> orders.id"
+products ||--o{ order_items : "order_items.product_id -> products.id"
+supplier_selections ||--o{ orders : "orders.supplier_selection_id -> supplier_selections.id"
+suppliers ||--o{ supplier_selections : "supplier_selections.supplier_id -> suppliers.id"
+orders ||--o{ supplier_payments : "supplier_payments.order_id -> orders.id"
+@enduml

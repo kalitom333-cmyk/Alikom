@@ -1,0 +1,23 @@
+flowchart TB
+  subgraph Marketplace
+    Onb[Onboarding de Loja]
+    RBAC[RBAC Store Members]
+    Cat[CRUD Produtos por Loja]
+    Ord[CRUD Pedidos por Loja]
+    Pol[Políticas/KB por Loja]
+  end
+
+  subgraph Supabase (opcional)
+    RLS[RLS Policies]
+    Tables[(Stores, Members, Products, Orders, Pricing, Logistics, Policies)]
+  end
+
+  Onb --> RBAC
+  RBAC --> Cat
+  RBAC --> Ord
+  RBAC --> Pol
+
+  Cat --> Tables
+  Ord --> Tables
+  Pol --> Tables
+  RBAC --> RLS

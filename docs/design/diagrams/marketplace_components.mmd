@@ -1,0 +1,25 @@
+flowchart TB
+  subgraph Marketplace
+    Onb[Onboarding de Loja]
+    RBAC[RBAC StoreUser]
+    Cat[CRUD StoreProducts]
+    List[Listings (Shopify/Nuvemshop)]
+    Ord[CRUD Orders/Items]
+    Pol[Policies/KB por Loja]
+  end
+
+  subgraph Supabase (opcional)
+    RLS[RLS Policies por store_id/tenant_id]
+    Tables[(tenants, stores, users, store_users,\nproducts, store_products, listings,\norders, order_items, conversations, pricing_rules, logistics, policies)]
+  end
+
+  Onb --> RBAC
+  RBAC --> Cat
+  Cat --> List
+  RBAC --> Ord
+  RBAC --> Pol
+
+  Cat --> Tables
+  Ord --> Tables
+  Pol --> Tables
+  RBAC --> RLS

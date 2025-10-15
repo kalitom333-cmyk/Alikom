@@ -1,0 +1,328 @@
+openapi: 3.0.3
+info:
+  title: Marketplace API (Multi-Loja) – Atualizado
+  version: 1.1.0
+  description: >
+    Onboarding e gestão de lojas (tenants/stores), membros, produtos e pedidos por loja.
+    Escopo multi-tenant com OAuth2 e RBAC; i18n (10 idiomas) e margens padrão (5% + 1%) por loja.
+    Observação: backend NÃO é implementado neste ambiente; quando o usuário habilita Supabase, o protótipo pode usar o schema com RLS. Caso contrário, usa localStorage (frontend).
+servers:
+  - url: https://api.example.com/marketplace
+security:
+  - oauth2: [marketplace.read, marketplace.write]
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/realms/main/protocol/openid-connect/token
+          scopes:
+            marketplace.read: Leitura de marketplace
+            marketplace.write: Escrita de marketplace
+  schemas:
+    PricingRule:
+      type: object
+      properties:
+        currency: { type: string, default: "USD" }
+        product_margin_pct: { type: number, format: float, default: 5 }
+        delivery_margin_pct: { type: number, format: float, default: 1 }
+    LogisticsEstimate:
+      type: object
+      properties:
+        destination_country: { type: string }
+        destination_region: { type: string }
+        supplier_country: { type: string }
+        supplier_region: { type: string }
+        carrier: { type: string }
+        shipping_method: { type: string }
+        estimated_delivery_days: { type: integer }
+        shipping_cost_usd: { type: number, format: float }
+    Tenant:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        created_at: { type: string, format: date-time }
+    Store:
+      type: object
+      properties:
+        id: { type: string }
+        tenant_id: { type: string }
+        name: { type: string }
+        default_currency: { type: string, default: "USD" }
+        default_language: { type: string, default: "pt-BR" }
+        settings: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+    StoreCreateRequest:
+      type: object
+      required: [tenant_id, name]
+      properties:
+        tenant_id: { type: string }
+        name: { type: string }
+        default_currency: { type: string, default: "USD" }
+        default_language: { type: string, default: "pt-BR" }
+        settings: { type: object, additionalProperties: true }
+    Product:
+      type: object
+      properties:
+        id: { type: string }
+        store_id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        images: { type: array, items: { type: string, format: uri } }
+        price_usd: { type: number, format: float }
+        pricing_rule: { $ref: "#/components/schemas/PricingRule" }
+        logistics: { $ref: "#/components/schemas/LogisticsEstimate" }
+        listing_status: { type: string, enum: [DRAFT, PUBLISHED, FAILED] }
+    Order:
+      type: object
+      properties:
+        id: { type: string }
+        store_id: { type: string }
+        status: { type: string, enum: ["RECEIVED","PROCESSING","FULFILLING","SHIPPED","DELIVERED","FAILED"] }
+        totals_usd: { type: number, format: float }
+        destination_country: { type: string }
+        destination_region: { type: string }
+        carrier: { type: string }
+        shipping_method: { type: string }
+        eta_days: { type: integer }
+        preferred_payment_methods_for_supplier:
+          type: array
+          items:
+            type: string
+            enum: ["CORPORATE_CARD_3DS","SWIFT","PAYPAL_BUSINESS","ALIPAY","WISE_BUSINESS","REVOLUT_BUSINESS","PIX_REGIONAL"]
+paths:
+  /tenants:
+    post:
+      summary: Criar tenant
+      security:
+        - oauth2: [marketplace.write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+      responses:
+        "201":
+          description: Tenant criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tenant" }
+
+  /stores:
+    get:
+      summary: Listar lojas (do usuário/tenant atual)
+      security:
+        - oauth2: [marketplace.read]
+      parameters:
+        - in: query
+          name: tenant_id
+          schema: { type: string }
+      responses:
+        "200":
+          description: Lojas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Store" }
+    post:
+      summary: Criar loja
+      security:
+        - oauth2: [marketplace.write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StoreCreateRequest" }
+      responses:
+        "201":
+          description: Loja criada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+
+  /stores/{store_id}:
+    get:
+      summary: Obter loja
+      security:
+        - oauth2: [marketplace.read]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Loja
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+    patch:
+      summary: Atualizar loja
+      security:
+        - oauth2: [marketplace.write]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                default_language: { type: string }
+                settings: { type: object }
+      responses:
+        "200":
+          description: Loja atualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+
+  /stores/{store_id}/products:
+    get:
+      summary: Listar produtos da loja
+      security:
+        - oauth2: [marketplace.read]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Produtos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+    post:
+      summary: Criar produto na loja
+      security:
+        - oauth2: [marketplace.write]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, price_usd]
+              properties:
+                title: { type: string }
+                description: { type: string }
+                images: { type: array, items: { type: string, format: uri } }
+                price_usd: { type: number, format: float }
+                pricing_rule: { $ref: "#/components/schemas/PricingRule" }
+                logistics: { $ref: "#/components/schemas/LogisticsEstimate" }
+      responses:
+        "201":
+          description: Produto criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+
+  /stores/{store_id}/orders:
+    get:
+      summary: Listar pedidos da loja
+      security:
+        - oauth2: [marketplace.read]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Pedidos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+    post:
+      summary: Criar pedido (simulado) para a loja
+      description: >
+        Cria um pedido para a loja. Campos logísticos serão preenchidos na orquestração.
+        Pode incluir preferências de métodos de pagamento ao fornecedor (7 métodos confirmados).
+      security:
+        - oauth2: [marketplace.write]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items, destination_country]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      store_product_id: { type: string }
+                      quantity: { type: integer, default: 1 }
+                      price_usd: { type: number, format: float }
+                destination_country: { type: string }
+                destination_region: { type: string }
+                preferred_payment_methods_for_supplier:
+                  type: array
+                  items:
+                    type: string
+                    enum: ["CORPORATE_CARD_3DS","SWIFT","PAYPAL_BUSINESS","ALIPAY","WISE_BUSINESS","REVOLUT_BUSINESS","PIX_REGIONAL"]
+      responses:
+        "201":
+          description: Pedido criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+
+  /stores/{store_id}/policies:
+    get:
+      summary: Listar políticas (entrega/devolução) da loja
+      description: >
+        Retorna políticas carregadas do backend (quando Supabase habilitado) ou de mocks (quando desabilitado).
+      security:
+        - oauth2: [marketplace.read]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Políticas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  delivery_sla:
+                    type: object
+                    additionalProperties: { type: string }
+                  return_policy:
+                    type: object
+                    properties:
+                      window_days: { type: integer }
+                      condition: { type: string }
+                      refund_timeline_days: { type: integer }

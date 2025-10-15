@@ -1,0 +1,60 @@
+flowchart TB
+  subgraph Services
+    PP[M1 Product Prospector (Python)]
+    CA[M2 Catalog Automation (FastAPI)]
+    OO[M3 Order Orchestrator (FastAPI)]
+    SB[M4 Support Bot (FastAPI + Assistants/Dialogflow)]
+  end
+
+  subgraph Data & Infra
+    DB[(PostgreSQL)]
+    MQ[RabbitMQ]
+    Cache[Redis]
+    Store[(S3/MinIO)]
+  end
+
+  subgraph Sec & Auth
+    Keycloak[Keycloak OAuth2/OIDC]
+    Vault[HashiCorp Vault]
+    Gateway[NGINX/Kong API Gateway]
+  end
+
+  subgraph Observability
+    OTel[OpenTelemetry]
+    Prom[Prometheus]
+    Graf[Grafana]
+    Loki[Loki]
+    Alerts[Alertmanager]
+  end
+
+  PP --> MQ
+  CA --> MQ
+  OO --> MQ
+  SB --> MQ
+
+  PP --> DB
+  CA --> DB
+  OO --> DB
+  SB --> DB
+
+  CA --> Cache
+  OO --> Cache
+
+  PP --> Store
+  CA --> Store
+
+  Keycloak --> Gateway
+  Vault --> PP
+  Vault --> CA
+  Vault --> OO
+  Vault --> SB
+
+  PP -. traces .-> OTel
+  CA -. traces .-> OTel
+  OO -. traces .-> OTel
+  SB -. traces .-> OTel
+
+  OTel --> Prom
+  OTel --> Loki
+  Prom --> Graf
+  OTel --> Alerts

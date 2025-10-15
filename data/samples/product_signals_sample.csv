@@ -1,0 +1,51 @@
+source,product_id,title,price,currency,sales_count,sales_velocity,rating,ad_engagement,trend_score,margin_estimate,competitor_count,collected_at,destination_country,destination_region,supplier_country,supplier_region,carrier,shipping_method,estimated_delivery_days,shipping_cost_usd,delivery_margin_pct,product_margin_pct,store_id,store_name
+tiktok_ads,PID00001,Wireless Earbuds,68.93,USD,767,135.5,3.9,45084,33,3.6,41,2025-10-14T00:54:19Z,Mexico,Americas,Brazil,Americas,Correios,Standard,8,15.13,1,5,ST0001,Global Store 1
+aliexpress,PID00002,USB-C Hub,16.7,USD,4521,347.1,3.9,124517,72,0.95,23,2025-10-14T00:54:19Z,Mexico,Americas,United Kingdom,Europe,Correios,ePacket,11,11.83,1,5,ST0004,Global Store 4
+facebook_ads,PID00003,Bluetooth Speaker,43.04,USD,2636,318.0,5.0,41124,41,2.36,63,2025-10-14T00:54:19Z,United States,Americas,Mexico,Americas,Canada Post,Standard,8,20.96,1,5,ST0008,Global Store 8
+amazon,PID00004,Fitness Tracker,41.38,USD,13902,136.0,3.6,75093,65,2.57,15,2025-10-14T00:54:19Z,Peru,Americas,South Korea,Asia,FedEx,Express,7,49.93,1,5,ST0012,Global Store 12
+aliexpress,PID00005,Pet Grooming Kit,42.98,USD,2708,319.9,4.5,188032,100,2.29,6,2025-10-14T00:54:19Z,Peru,Americas,United States,Americas,UPS,Priority,7,14.05,1,5,ST0001,Global Store 1
+tiktok_ads,PID00006,Portable Blender,35.05,USD,16813,44.7,4.4,61959,41,1.93,11,2025-10-14T00:54:19Z,Colombia,Americas,Vietnam,Asia,DHL,Express,4,17.35,1,5,ST0004,Global Store 4
+facebook_ads,PID00007,Mini Projector,116.43,USD,1479,1.0,4.4,141917,91,6.12,11,2025-10-14T00:54:19Z,Colombia,Americas,Germany,Europe,Canada Post,Priority,14,29.51,1,5,ST0008,Global Store 8
+google_trends,PID00008,Pet Grooming Kit,42.33,USD,3401,321.6,4.0,171607,90,2.2,65,2025-10-14T00:54:19Z,Argentina,Americas,Mexico,Americas,Correios,ePacket,11,8.7,1,5,ST0012,Global Store 12
+aliexpress,PID00009,Gaming Mouse,21.66,USD,14897,294.8,3.5,108898,64,1.36,13,2025-10-14T00:54:19Z,Argentina,Americas,Brazil,Americas,Correios,Express,3,27.44,1,5,ST0001,Global Store 1
+amazon,PID00010,Bluetooth Speaker,60.08,USD,18075,34.5,4.9,189072,100,3.11,36,2025-10-14T00:54:19Z,United States,Americas,United States,Americas,DHL,ePacket,13,10.26,1,5,ST0004,Global Store 4
+amazon,PID00011,Electric Toothbrush,55.35,USD,7104,229.6,3.9,145000,83,2.92,9,2025-10-14T00:54:19Z,Spain,Europe,Turkey,Europe,Hermes,Priority,8,15.16,1,5,ST0002,Global Store 2
+amazon,PID00012,Laptop Stand,29.72,USD,19653,342.1,4.7,129740,76,1.55,57,2025-10-14T00:54:19Z,Sweden,Europe,United Kingdom,Europe,Hermes,Economy,15,6.58,1,5,ST0007,Global Store 7
+tiktok_ads,PID00013,Pet Grooming Kit,47.14,USD,2776,85.7,3.8,189021,100,2.44,46,2025-10-14T00:54:19Z,France,Europe,United Kingdom,Europe,Hermes,Standard,13,8.37,1,5,ST0011,Global Store 11
+amazon,PID00014,Travel Adapter,21.75,USD,3714,149.9,4.8,133742,82,1.23,25,2025-10-14T00:54:19Z,Italy,Europe,Poland,Europe,DPD,Express,2,14.21,1,5,ST0002,Global Store 2
+amazon,PID00015,Fitness Tracker,60.32,USD,7583,134.9,4.5,42118,27,3.32,40,2025-10-14T00:54:19Z,Poland,Europe,Vietnam,Asia,GLS,Priority,14,30.36,1,5,ST0007,Global Store 7
+aliexpress,PID00016,Mini Projector,90.94,USD,19795,314.0,5.0,195992,100,4.92,72,2025-10-14T00:54:19Z,Germany,Europe,United States,Americas,PostNL,Express,9,36.88,1,5,ST0011,Global Store 11
+amazon,PID00017,Laptop Stand,30.27,USD,14311,102.3,4.0,130149,76,1.65,26,2025-10-14T00:54:19Z,United Kingdom,Europe,South Africa,Africa,La Poste,Priority,8,14.04,1,5,ST0002,Global Store 2
+aliexpress,PID00018,Reusable Water Bottle,26.96,USD,17768,47.8,3.4,162176,84,1.39,11,2025-10-14T00:54:19Z,Sweden,Europe,Poland,Europe,GLS,Economy,16,4.69,1,5,ST0007,Global Store 7
+amazon,PID00019,Wireless Earbuds,84.68,USD,17989,8.6,4.3,117986,88,4.27,56,2025-10-14T00:54:19Z,Italy,Europe,Brazil,Americas,DHL,Economy,25,3.82,1,5,ST0011,Global Store 11
+google_trends,PID00020,Pet Grooming Kit,37.22,USD,14150,180.2,4.0,146829,83,1.91,72,2025-10-14T00:54:19Z,Sweden,Europe,Poland,Europe,Royal Mail,Economy,10,4.4,1,5,ST0002,Global Store 2
+amazon,PID00021,Portable Blender,30.38,USD,15172,155.8,4.9,132355,85,1.71,43,2025-10-14T00:54:19Z,Japan,Asia,Germany,Europe,Aramex,Standard,14,19.09,1,5,ST0003,Global Store 3
+facebook_ads,PID00022,Wireless Earbuds,81.5,USD,5771,43.7,3.6,15977,23,4.23,71,2025-10-14T00:54:19Z,Vietnam,Asia,Malaysia,Asia,DHL,Priority,6,15.0,1,5,ST0009,Global Store 9
+aliexpress,PID00023,Electric Toothbrush,65.31,USD,3638,179.6,4.2,123057,89,3.31,57,2025-10-14T00:54:19Z,Japan,Asia,United Arab Emirates,Asia,SF Express,Economy,10,4.65,1,5,ST0010,Global Store 10
+facebook_ads,PID00024,Portable Blender,40.38,USD,11637,143.9,4.2,90074,66,2.17,6,2025-10-14T00:54:19Z,India,Asia,South Africa,Africa,EMS,Standard,11,15.21,1,5,ST0003,Global Store 3
+amazon,PID00025,Bluetooth Speaker,52.24,USD,6909,153.3,4.3,104324,78,2.93,51,2025-10-14T00:54:19Z,Thailand,Asia,Mexico,Americas,EMS,Priority,9,31.87,1,5,ST0009,Global Store 9
+aliexpress,PID00026,Electric Toothbrush,61.62,USD,5691,38.8,4.4,143897,94,3.35,43,2025-10-14T00:54:19Z,Indonesia,Asia,Mexico,Americas,China Post,Standard,17,26.44,1,5,ST0010,Global Store 10
+amazon,PID00027,Smartwatch Strap,13.04,USD,9745,288.8,3.3,150967,76,0.74,68,2025-10-14T00:54:19Z,South Korea,Asia,China,Asia,China Post,Economy,26,8.42,1,5,ST0003,Global Store 3
+tiktok_ads,PID00028,Phone Case,17.8,USD,11562,97.2,3.5,159304,100,0.98,12,2025-10-14T00:54:19Z,Thailand,Asia,India,Asia,China Post,Economy,14,9.09,1,5,ST0009,Global Store 9
+tiktok_ads,PID00029,Bluetooth Speaker,67.71,USD,14300,120.9,4.9,135901,92,3.46,5,2025-10-14T00:54:19Z,India,Asia,South Korea,Asia,SF Express,ePacket,14,7.21,1,5,ST0010,Global Store 10
+amazon,PID00030,USB-C Hub,42.57,USD,12815,237.5,4.5,187009,100,2.23,34,2025-10-14T00:54:19Z,Indonesia,Asia,Vietnam,Asia,China Post,Standard,8,9.87,1,5,ST0003,Global Store 3
+google_trends,PID00031,Smartwatch Strap,17.3,USD,5809,201.4,4.0,136598,74,0.99,46,2025-10-14T00:54:19Z,South Africa,Africa,South Africa,Africa,DHL,Standard,11,12.45,1,5,ST0006,Global Store 6
+facebook_ads,PID00032,Portable Blender,42.94,USD,16287,286.9,3.7,84661,45,2.21,52,2025-10-14T00:54:19Z,Morocco,Africa,South Africa,Africa,DHL,ePacket,14,6.05,1,5,ST0006,Global Store 6
+tiktok_ads,PID00033,Mini Projector,98.18,USD,14584,244.7,4.0,12010,12,5.21,15,2025-10-14T00:54:19Z,Tunisia,Africa,Turkey,Europe,Kenya Post,Express,3,30.45,1,5,ST0006,Global Store 6
+facebook_ads,PID00034,Phone Case,10.9,USD,14539,49.0,3.8,66668,54,0.69,47,2025-10-14T00:54:19Z,Morocco,Africa,South Africa,Africa,Kenya Post,Standard,15,14.38,1,5,ST0006,Global Store 6
+aliexpress,PID00035,Smartwatch Strap,12.63,USD,12809,125.3,3.7,16183,36,0.9,27,2025-10-14T00:54:19Z,Nigeria,Africa,Germany,Europe,DHL,Standard,21,26.68,1,5,ST0006,Global Store 6
+aliexpress,PID00036,Pet Grooming Kit,36.45,USD,14067,46.6,3.2,128884,82,1.93,76,2025-10-14T00:54:19Z,Egypt,Africa,South Africa,Africa,DHL,ePacket,12,10.38,1,5,ST0006,Global Store 6
+tiktok_ads,PID00037,Yoga Mat,22.22,USD,19122,270.9,4.3,19969,29,1.31,53,2025-10-14T00:54:19Z,Nigeria,Africa,Brazil,Americas,Aramex,Standard,21,19.78,1,5,ST0006,Global Store 6
+amazon,PID00038,Yoga Mat,25.36,USD,3418,151.2,3.9,65355,49,1.58,60,2025-10-14T00:54:19Z,Morocco,Africa,United States,Americas,Nigerian Postal Service,Express,9,31.04,1,5,ST0006,Global Store 6
+amazon,PID00039,Fitness Tracker,61.17,USD,13105,243.8,4.5,176439,100,3.2,7,2025-10-14T00:54:19Z,South Africa,Africa,South Africa,Africa,Kenya Post,Priority,5,14.04,1,5,ST0006,Global Store 6
+aliexpress,PID00040,Reusable Water Bottle,20.83,USD,17863,272.7,3.6,60533,39,1.32,77,2025-10-14T00:54:19Z,Ethiopia,Africa,Vietnam,Asia,Nigerian Postal Service,Express,7,27.74,1,5,ST0006,Global Store 6
+facebook_ads,PID00041,Gaming Mouse,43.02,USD,1756,322.2,4.2,187426,100,2.32,67,2025-10-14T00:54:19Z,Fiji,Oceania,Malaysia,Asia,Australia Post,ePacket,12,17.18,1,5,ST0005,Global Store 5
+facebook_ads,PID00042,Gaming Mouse,36.9,USD,12074,323.6,3.7,83152,48,2.01,48,2025-10-14T00:54:19Z,Papua New Guinea,Oceania,Malaysia,Asia,Australia Post,Standard,13,16.73,1,5,ST0005,Global Store 5
+aliexpress,PID00043,USB-C Hub,39.26,USD,15781,313.8,4.6,135977,91,2.1,52,2025-10-14T00:54:19Z,New Zealand,Oceania,Australia,Oceania,NZ Post,Express,4,13.86,1,5,ST0005,Global Store 5
+tiktok_ads,PID00044,Portable Blender,46.87,USD,10689,184.7,3.7,166308,84,2.66,39,2025-10-14T00:54:19Z,Fiji,Oceania,Malaysia,Asia,FedEx,Express,6,31.2,1,5,ST0005,Global Store 5
+amazon,PID00045,Travel Adapter,18.0,USD,10230,285.2,4.0,167321,100,1.14,28,2025-10-14T00:54:19Z,Fiji,Oceania,Mexico,Americas,FedEx,Priority,10,24.4,1,5,ST0005,Global Store 5
+google_trends,PID00046,USB-C Hub,19.28,USD,7634,255.7,3.7,177244,100,1.1,16,2025-10-14T00:54:19Z,Fiji,Oceania,Australia,Oceania,FedEx,Express,6,13.34,1,5,ST0005,Global Store 5
+amazon,PID00047,Reusable Water Bottle,13.5,USD,8481,269.4,4.0,118361,86,0.85,11,2025-10-14T00:54:19Z,Australia,Oceania,Australia,Oceania,NZ Post,Priority,9,17.84,1,5,ST0005,Global Store 5
+facebook_ads,PID00048,Bluetooth Speaker,66.83,USD,18590,204.6,4.3,54888,35,3.51,26,2025-10-14T00:54:19Z,New Zealand,Oceania,Australia,Oceania,NZ Post,Express,4,17.3,1,5,ST0005,Global Store 5
+facebook_ads,PID00049,Mini Projector,94.87,USD,17356,109.7,4.7,27690,40,4.94,63,2025-10-14T00:54:19Z,Australia,Oceania,Australia,Oceania,FedEx,Standard,14,19.94,1,5,ST0005,Global Store 5
+amazon,PID00050,Gaming Mouse,55.08,USD,15111,333.9,3.3,100179,71,2.83,60,2025-10-14T00:54:19Z,Fiji,Oceania,Australia,Oceania,NZ Post,Economy,18,8.1,1,5,ST0005,Global Store 5

@@ -1,0 +1,62 @@
+[
+  {
+    "store_id": "S-1001",
+    "store_name": "Global Tech Hub",
+    "created_at": "2025-10-10T09:00:00Z"
+  },
+  {
+    "store_id": "S-1002",
+    "store_name": "Fit & Wellness",
+    "created_at": "2025-10-10T09:05:00Z"
+  },
+  {
+    "store_id": "S-1003",
+    "store_name": "Home Essentials",
+    "created_at": "2025-10-10T09:10:00Z"
+  },
+  {
+    "store_id": "S-1004",
+    "store_name": "Pet Lovers",
+    "created_at": "2025-10-10T09:15:00Z"
+  },
+  {
+    "store_id": "S-1005",
+    "store_name": "Outdoor & Travel",
+    "created_at": "2025-10-10T09:20:00Z"
+  },
+  {
+    "store_id": "S-1006",
+    "store_name": "Gadgets World",
+    "created_at": "2025-10-10T09:25:00Z"
+  },
+  {
+    "store_id": "S-1007",
+    "store_name": "Beauty & Care",
+    "created_at": "2025-10-10T09:30:00Z"
+  },
+  {
+    "store_id": "S-1008",
+    "store_name": "Kids & Toys",
+    "created_at": "2025-10-10T09:35:00Z"
+  },
+  {
+    "store_id": "S-1009",
+    "store_name": "Kitchen Pro",
+    "created_at": "2025-10-10T09:40:00Z"
+  },
+  {
+    "store_id": "S-1010",
+    "store_name": "Office Supply Co",
+    "created_at": "2025-10-10T09:45:00Z"
+  },
+  {
+    "store_id": "S-1011",
+    "store_name": "Fashion Trends",
+    "created_at": "2025-10-10T09:50:00Z"
+  },
+  {
+    "store_id": "S-1012",
+    "store_name": "Sports Arena",
+    "created_at": "2025-10-10T09:55:00Z"
+  }
+]

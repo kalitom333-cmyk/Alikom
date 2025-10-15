@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Catalog Automation API
+  version: 1.1.0
+  description: >
+    M2 Operário – Enriquecimento de produtos, precificação automática (5% produto + 1% entrega), SEO e publicação em Shopify/Nuvemshop.
+    Multi-loja: paths escopados por /stores/{store_id}.
+servers:
+  - url: https://api.example.com/catalog
+security:
+  - oauth2: [catalog.read, catalog.write]
+  - apiKey: []
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/realms/main/protocol/openid-connect/token
+          scopes:
+            catalog.read: Leitura do catálogo
+            catalog.write: Escrita e publicação
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    PricingRule:
+      type: object
+      properties:
+        currency: { type: string, default: "USD" }
+        product_margin_pct: { type: number, format: float, default: 5 }
+        delivery_margin_pct: { type: number, format: float, default: 1 }
+    LogisticsEstimate:
+      type: object
+      properties:
+        destination_country: { type: string }
+        destination_region: { type: string }
+        carrier: { type: string }
+        shipping_method: { type: string }
+        estimated_delivery_days: { type: integer }
+        shipping_cost_usd: { type: number, format: float }
+    Product:
+      type: object
+      properties:
+        id: { type: string }
+        store_id: { type: string }
+        candidate_id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        images: { type: array, items: { type: string, format: uri } }
+        price_usd: { type: number, format: float }
+        pricing_rule: { $ref: "#/components/schemas/PricingRule" }
+        logistics: { $ref: "#/components/schemas/LogisticsEstimate" }
+        listing_status: { type: string, enum: [DRAFT, PUBLISHED, FAILED] }
+        shopify_listing_id: { type: string }
+        nuvemshop_listing_id: { type: string }
+paths:
+  /stores/{store_id}/products:
+    post:
+      summary: Criar produto a partir de candidato
+      security:
+        - oauth2: [catalog.write]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [candidate_id, pricing_rule]
+              properties:
+                candidate_id: { type: string }
+                pricing_rule: { $ref: "#/components/schemas/PricingRule" }
+                seo_languages: { type: array, items: { type: string }, example: ["pt-BR", "en"] }
+      responses:
+        "201":
+          description: Produto criado e publicado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    get:
+      summary: Listar produtos
+      security:
+        - oauth2: [catalog.read]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: listing_status
+          schema: { type: string }
+      responses:
+        "200":
+          description: Lista de produtos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+  /stores/{store_id}/products/{id}:
+    get:
+      summary: Obter produto
+      security:
+        - oauth2: [catalog.read]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Produto
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    patch:
+      summary: Atualizar conteúdo/preço
+      security:
+        - oauth2: [catalog.write]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                description: { type: string }
+                images: { type: array, items: { type: string, format: uri } }
+                pricing_rule: { $ref: "#/components/schemas/PricingRule" }
+      responses:
+        "200":
+          description: Produto atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }

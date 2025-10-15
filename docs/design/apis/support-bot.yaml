@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: Support Bot API
+  version: 1.1.0
+  description: >
+    M4 Rosto – Chatbot com base de conhecimento, acesso a status de pedidos e ETA por região. Handoff humano para casos críticos.
+    Multi-loja: escopo por X-Store-Id.
+servers:
+  - url: https://api.example.com/support
+security:
+  - oauth2: [support.read, support.chat]
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/realms/main/protocol/openid-connect/token
+          scopes:
+            support.read: Ler status/KB
+            support.chat: Operar sessões de chat
+  parameters:
+    X-Store-Id:
+      in: header
+      name: X-Store-Id
+      required: false
+      schema: { type: string }
+      description: Escopo de loja
+  schemas:
+    ChatQuery:
+      type: object
+      properties:
+        user_id: { type: string }
+        message: { type: string, example: "Onde está meu pedido?" }
+        order_id: { type: string }
+        language: { type: string, example: "pt-BR" }
+    SupportResponse:
+      type: object
+      properties:
+        reply: { type: string }
+        order_status:
+          $ref: '#/components/schemas/OrderStatus'
+        handoff_required: { type: boolean, default: false }
+    OrderStatus:
+      type: object
+      properties:
+        order_id: { type: string }
+        status: { type: string }
+        destination_country: { type: string }
+        destination_region: { type: string }
+        carrier: { type: string }
+        shipping_method: { type: string }
+        eta_days: { type: integer }
+paths:
+  /chat/query:
+    post:
+      summary: Consultar chatbot
+      security:
+        - oauth2: [support.chat]
+      parameters:
+        - $ref: "#/components/parameters/X-Store-Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatQuery" }
+      responses:
+        "200":
+          description: Resposta do bot com status/ETA
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportResponse" }
+  /kb/policies:
+    get:
+      summary: Listar políticas/FAQ
+      security:
+        - oauth2: [support.read]
+      parameters:
+        - $ref: "#/components/parameters/X-Store-Id"
+      responses:
+        "200":
+          description: Tópicos da base de conhecimento (placeholders)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    title: { type: string }
+                    content: { type: string }

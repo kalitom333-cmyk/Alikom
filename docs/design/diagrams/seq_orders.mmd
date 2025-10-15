@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  participant Shop as Shopify/Nuvemshop (Webhook)
+  participant OO as Order Orchestrator Service
+  participant DB as PostgreSQL
+  participant MQ as RabbitMQ
+  participant Suppliers as Fornecedores (AliExpress/DSers)
+  participant Pay as Pagamento a Fornecedor (7 métodos)
+  participant Carrier as Transportadora/Carrier
+  participant Support as Support Bot Service
+
+  Shop->>OO: POST /webhooks/orders (pedido aprovado)
+  OO->>DB: Persistir Order (status=RECEIVED)
+  OO->>OO: Seleção de fornecedor global (melhor ETA e margem)
+  OO->>Pay: Processar pagamento fornecedor (método escolhido)
+  alt pagamento OK
+    Pay-->>OO: status=SUCCEEDED, reconciliation_ref
+    OO->>Suppliers: Criar pedido/fulfillment
+    Suppliers-->>OO: tracking_id, ETA por região
+    OO->>DB: Update Order (status=FULFILLING, tracking, ETA)
+    OO->>MQ: Publish order.fulfillment.requested
+  else pagamento Falhou
+    Pay-->>OO: status=FAILED
+    OO->>OO: Retry (backoff); após 3, enviar para DLQ
+    OO->>MQ: Publish order.supplier.payment.failed
+  end
+
+  OO-->>Support: Notificar atualização de status/ETA

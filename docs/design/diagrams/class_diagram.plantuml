@@ -1,0 +1,151 @@
+@startuml
+title Modelo de Dados & Interfaces (PEP8)
+
+class ProductSignal {
+  +source: str
+  +product_id: str
+  +title: str
+  +price_usd: float
+  +currency_original: str
+  +sales_count: int
+  +sales_velocity: float
+  +rating: float
+  +ad_engagement: float
+  +trend_score: float
+  +competitor_count: int
+  +collected_at: datetime
+  +logistics: LogisticsEstimate
+  +to_dict() : dict
+}
+
+class LogisticsEstimate {
+  +destination_country: str
+  +destination_region: str
+  +supplier_country: str
+  +supplier_region: str
+  +carrier: str
+  +shipping_method: str
+  +estimated_delivery_days: int
+  +shipping_cost_usd: float
+}
+
+class ProductCandidate {
+  +id: str
+  +source_product_id: str
+  +title: str
+  +price_usd: float
+  +winner_score: float
+  +margin_estimate: float
+  +reasons: List[str]
+  +logistics: LogisticsEstimate
+  +approved: bool
+  +approved_at: datetime
+  +approve(threshold: float) : bool
+}
+
+class PricingRule {
+  +currency: str = "USD"
+  +product_margin_pct: float = 5.0
+  +delivery_margin_pct: float = 1.0
+  +apply(base_price_usd: float, shipping_cost_usd: float) : float
+}
+
+class Product {
+  +id: str
+  +candidate_id: str
+  +title: str
+  +description: str
+  +images: List[str]
+  +price_usd: float
+  +pricing_rule: PricingRule
+  +logistics: LogisticsEstimate
+  +listing_status: str
+  +shopify_listing_id: Optional[str]
+  +nuvemshop_listing_id: Optional[str]
+  +publish(shop_client: IEcommerceClient) : bool
+}
+
+class Order {
+  +id: str
+  +platform_origin: str
+  +items: List[OrderItem]
+  +customer: Customer
+  +destination_country: str
+  +destination_region: str
+  +totals_usd: float
+  +status: str
+  +tracking_id: Optional[str]
+  +eta_days: Optional[int]
+  +supplier_selection: SupplierSelection
+  +update_status(new_status: str) : None
+}
+
+class OrderItem {
+  +product_id: str
+  +quantity: int
+  +price_usd: float
+}
+
+class Customer {
+  +name: str
+  +email: str
+}
+
+class Supplier {
+  +id: str
+  +name: str
+  +region: str
+  +payment_methods_supported: List[str]
+  +reliability_score: float
+}
+
+class SupplierSelection {
+  +supplier_id: str
+  +supplier_country: str
+  +estimated_delivery_days: int
+  +shipping_cost_usd: float
+  +total_cost_usd: float
+  +margin_check_passed: bool
+  +payment_method_for_supplier: str
+}
+
+class SupplierPayment {
+  +order_id: str
+  +method: str
+  +amount_usd: float
+  +status: str
+  +reconciliation_ref: Optional[str]
+  +request() : bool
+}
+
+interface IEcommerceClient {
+  +create_product(p: Product) : str
+  +update_product(p: Product) : bool
+  +get_order(id: str) : Order
+}
+
+interface ISupplierClient {
+  +create_order(o: Order) : str
+  +get_tracking(order_ref: str) : TrackingInfo
+}
+
+class TrackingInfo {
+  +tracking_id: str
+  +carrier: str
+  +shipping_method: str
+  +eta_days: int
+}
+
+ProductSignal --> LogisticsEstimate
+ProductCandidate --> LogisticsEstimate
+Product --> PricingRule
+Product --> LogisticsEstimate
+Order --> SupplierSelection
+Order --> OrderItem
+OrderItem --> Product
+SupplierSelection --> Supplier
+SupplierPayment --> Order
+IEcommerceClient ..> Product
+ISupplierClient ..> Order
+TrackingInfo ..> Order
+@enduml

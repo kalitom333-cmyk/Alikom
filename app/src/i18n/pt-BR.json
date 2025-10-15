@@ -1,0 +1,5 @@
+{
+  "common": { "save": "salvar", "cancel": "cancelar", "edit": "editar", "delete": "excluir" },
+  "pages": { "dashboard": "dashboard", "prospeccao": "prospecção", "catalogo": "catálogo", "pedidos": "pedidos", "suporte": "suporte", "configuracoes": "configurações", "marketplace": "marketplace", "loja": "loja", "produtos": "produtos", "pedidos_loja": "pedidos_loja" },
+  "fields": { "price_usd": "preço_usd", "shipping_method": "método_envio", "carrier": "transportadora", "estimated_delivery_days": "prazo_estimado_dias", "margin_product_pct": "margem_produto_pct", "margin_delivery_pct": "margem_entrega_pct" }
+}

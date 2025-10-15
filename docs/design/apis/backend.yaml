@@ -1,0 +1,537 @@
+openapi: 3.0.3
+info:
+  title: Backend Dropshipping - Netlify Functions + Supabase
+  version: "1.0.0"
+  description: >
+    API HTTP servida via Netlify Functions com persistência no Supabase (PostgreSQL + RLS).
+    Multi-loja e multi-tenant, com autenticação via Supabase Auth (Bearer JWT).
+
+servers:
+  - url: https://SEU-SITE.netlify.app/.netlify/functions
+    description: Produção
+  - url: http://localhost:8888/.netlify/functions
+    description: Desenvolvimento (Netlify dev)
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    StoreIdPath:
+      name: store_id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: ID da loja alvo.
+    Page:
+      name: page
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string }
+      description: Obrigatório em POST criadores para garantir idempotência.
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object, additionalProperties: true }
+            request_id: { type: string }
+    Meta:
+      type: object
+      properties:
+        page: { type: integer }
+        page_size: { type: integer }
+        total: { type: integer }
+    ProspectFilters:
+      type: object
+      properties:
+        store_id: { type: string, format: uuid }
+        q: { type: string, nullable: true }
+        region: { type: string, nullable: true }
+        min_margin: { type: number, format: float, nullable: true }
+        logistics_min: { type: number, format: float, nullable: true }
+    ProspectSignal:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        store_id: { type: string, format: uuid }
+        tenant_id: { type: string, format: uuid }
+        source: { type: string }
+        region: { type: string }
+        signal_score: { type: number }
+        expected_margin_pct: { type: number }
+        logistics_score: { type: number }
+        raw: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+    Product:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        store_id: { type: string, format: uuid }
+        tenant_id: { type: string, format: uuid }
+        sku: { type: string }
+        title: { type: string }
+        description: { type: string }
+        price: { type: number }
+        cost: { type: number }
+        margin_pct: { type: number }
+        supplier: { type: string }
+        supplier_product_id: { type: string }
+        status: { type: string, enum: [active, inactive, archived] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    OrderItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        quantity: { type: integer }
+        unit_price: { type: number }
+        supplier_order_ref: { type: string, nullable: true }
+    Order:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        store_id: { type: string, format: uuid }
+        tenant_id: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [created, paid, processing, shipped, delivered, cancelled, refunded]
+        customer_email: { type: string }
+        customer_name: { type: string }
+        customer_address: { type: object, additionalProperties: true }
+        total_amount: { type: number }
+        currency: { type: string }
+        sla_days: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    SupplierSearchQuery:
+      type: object
+      properties:
+        provider: { type: string, enum: [AliExpress, Amazon] }
+        q: { type: string }
+        region: { type: string }
+        min_margin: { type: number }
+    SupplierProduct:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        provider: { type: string }
+        provider_product_id: { type: string }
+        title: { type: string }
+        price: { type: number }
+        currency: { type: string }
+        shipping_sla_days: { type: integer }
+        stock: { type: integer }
+        raw: { type: object, additionalProperties: true }
+    PaymentIntentCreate:
+      type: object
+      properties:
+        store_id: { type: string, format: uuid }
+        provider: { type: string, enum: [stripe, paypal] }
+        amount: { type: number }
+        currency: { type: string }
+        customer_email: { type: string }
+        metadata: { type: object, additionalProperties: true }
+    PaymentIntent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        store_id: { type: string, format: uuid }
+        tenant_id: { type: string, format: uuid }
+        provider: { type: string }
+        status:
+          type: string
+          enum: [requires_payment_method, requires_confirmation, succeeded, failed, cancelled]
+        amount: { type: number }
+        currency: { type: string }
+        customer_email: { type: string }
+        metadata: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+paths:
+  /prospect:
+    get:
+      summary: Listar sinais de prospecção
+      parameters:
+        - in: query
+          name: store_id
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: q
+          required: false
+          schema: { type: string }
+        - in: query
+          name: region
+          required: false
+          schema: { type: string }
+        - in: query
+          name: min_margin
+          required: false
+          schema: { type: number }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Lista paginada de sinais
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta: { $ref: "#/components/schemas/Meta" }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/ProspectSignal" }
+        "401": { $ref: "#/components/schemas/Error" }
+    post:
+      summary: Iniciar job de prospecção
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProspectFilters" }
+      responses:
+        "201":
+          description: Job iniciado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id: { type: string, format: uuid }
+                  status: { type: string }
+        "401": { $ref: "#/components/schemas/Error" }
+        "409": { $ref: "#/components/schemas/Error" }
+
+  /catalog/{store_id}/products:
+    get:
+      summary: Listar produtos do catálogo
+      parameters:
+        - $ref: "#/components/parameters/StoreIdPath"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Lista paginada de produtos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta: { $ref: "#/components/schemas/Meta" }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Product" }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+    post:
+      summary: Criar produto
+      parameters:
+        - $ref: "#/components/parameters/StoreIdPath"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Product" }
+      responses:
+        "201":
+          description: Produto criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+
+  /catalog/{store_id}/products/{product_id}:
+    put:
+      summary: Atualizar produto
+      parameters:
+        - $ref: "#/components/parameters/StoreIdPath"
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Product" }
+      responses:
+        "200":
+          description: Produto atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/schemas/Error" }
+
+  /orders/{store_id}/orders:
+    get:
+      summary: Listar pedidos
+      parameters:
+        - $ref: "#/components/parameters/StoreIdPath"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Lista paginada de pedidos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta: { $ref: "#/components/schemas/Meta" }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+    post:
+      summary: Criar pedido
+      parameters:
+        - $ref: "#/components/parameters/StoreIdPath"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Order" }
+      responses:
+        "201":
+          description: Pedido criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+
+  /orders/{store_id}/orders/{order_id}:
+    put:
+      summary: Atualizar pedido (status, SLA)
+      parameters:
+        - $ref: "#/components/parameters/StoreIdPath"
+        - name: order_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Order" }
+      responses:
+        "200":
+          description: Pedido atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/schemas/Error" }
+
+  /suppliers/{provider}/search:
+    get:
+      summary: Buscar produtos no fornecedor
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, enum: [AliExpress, Amazon] }
+        - in: query
+          name: q
+          required: true
+          schema: { type: string }
+        - in: query
+          name: region
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Lista de produtos do fornecedor
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SupplierProduct" }
+        "401": { $ref: "#/components/schemas/Error" }
+
+  /suppliers/{provider}/orders:
+    post:
+      summary: Criar pedido no fornecedor
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, enum: [AliExpress, Amazon] }
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                store_id: { type: string, format: uuid }
+                order_id: { type: string, format: uuid }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      supplier_product_id: { type: string }
+                      quantity: { type: integer }
+      responses:
+        "201":
+          description: Pedido criado no fornecedor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  supplier_order_id: { type: string }
+                  status: { type: string }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+        "409": { $ref: "#/components/schemas/Error" }
+
+  /suppliers/providers:
+    get:
+      summary: Listar provedores suportados
+      responses:
+        "200":
+          description: Lista de provedores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                  enum: [AliExpress, Amazon]
+
+  /payments/intents:
+    post:
+      summary: Criar Payment Intent (Stripe/PayPal)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PaymentIntentCreate" }
+      responses:
+        "201":
+          description: Intent criada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentIntent" }
+        "401": { $ref: "#/components/schemas/Error" }
+        "403": { $ref: "#/components/schemas/Error" }
+        "409": { $ref: "#/components/schemas/Error" }
+    get:
+      summary: Listar intents por store_id
+      parameters:
+        - in: query
+          name: store_id
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Lista paginada de intents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta: { $ref: "#/components/schemas/Meta" }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/PaymentIntent" }
+
+  /payments/intents/{id}:
+    get:
+      summary: Obter intent por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Intent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentIntent" }
+        "404": { $ref: "#/components/schemas/Error" }
+
+  /payments/webhooks/stripe:
+    post:
+      summary: Webhook Stripe
+      responses:
+        "200":
+          description: Evento processado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received: { type: boolean }
+
+  /payments/webhooks/paypal:
+    post:
+      summary: Webhook PayPal
+      responses:
+        "200":
+          description: Evento processado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  received: { type: boolean }
+
+  /health:
+    get:
+      summary: Status do backend
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  time: { type: string }

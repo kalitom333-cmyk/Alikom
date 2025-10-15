@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  participant MQ as RabbitMQ
+  participant CA as Catalog Automation Service
+  participant IA as IA (Conteúdo/SEO)
+  participant Shop as Shopify API
+  participant Nuv as Nuvemshop API
+  participant DB as PostgreSQL
+  participant S3 as S3/MinIO
+
+  MQ-->>CA: product.approved
+  CA->>DB: Ler ProductCandidate/Signals
+  CA->>IA: Gerar títulos/descrições SEO multilíngue
+  IA-->>CA: Conteúdo otimizado
+
+  CA->>CA: Calcular preço USD (5% produto + 1% entrega)
+  CA->>S3: Processar imagens (remove.bg/otimização)
+  CA->>Shop: Criar/atualizar produto (REST/GraphQL)
+  CA->>Nuv: Criar/atualizar produto (REST/GraphQL)
+  CA->>DB: Persistir Product, PricingRule, LogisticsEstimate
+  CA->>MQ: Publish catalog.product.published

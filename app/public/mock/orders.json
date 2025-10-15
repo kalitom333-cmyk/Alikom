@@ -1,0 +1,38 @@
+[
+  {
+    "order_id": "O-1001",
+    "product_id": "P-US-001",
+    "title": "Garrafa Térmica Inox",
+    "destination_country": "United States",
+    "destination_region": "Américas",
+    "status": "paid",
+    "created_at": "2025-10-11T12:00:00Z"
+  },
+  {
+    "order_id": "O-1002",
+    "product_id": "P-BR-002",
+    "title": "Capa de Celular Antichoque",
+    "destination_country": "Brazil",
+    "destination_region": "Américas",
+    "status": "created",
+    "created_at": "2025-10-11T12:10:00Z"
+  },
+  {
+    "order_id": "O-1003",
+    "product_id": "P-DE-003",
+    "title": "Luminária LED Inteligente",
+    "destination_country": "Germany",
+    "destination_region": "Europa",
+    "status": "fulfilled",
+    "created_at": "2025-10-11T12:20:00Z"
+  },
+  {
+    "order_id": "O-1004",
+    "product_id": "P-IN-004",
+    "title": "Mini Tripé Portátil",
+    "destination_country": "India",
+    "destination_region": "Ásia",
+    "status": "shipped",
+    "created_at": "2025-10-11T12:30:00Z"
+  }
+]

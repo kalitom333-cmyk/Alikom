@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  participant Shop as Shopify/Nuvemshop (Webhook)
+  participant M3 as Orders API (/stores/{store_id})
+  participant DB as PostgreSQL
+  participant MQ as RabbitMQ
+  participant SUP as Fornecedores (AliExpress/DSers)
+  participant PAY as Pagamento Fornecedor (7 métodos)
+
+  Shop->>M3: POST /stores/{store_id}/webhooks/... (pedido aprovado)
+  M3->>DB: INSERT orders (store_id, destino)
+  M3->>M3: Seleção fornecedor por menor ETA (respeita margens 5%+1%)
+  M3->>PAY: Pagar fornecedor (método preferido da loja)
+  alt sucesso
+    PAY-->>M3: OK + reconciliation_ref
+    M3->>SUP: Criar pedido
+    SUP-->>M3: tracking_id, carrier, shipping_method, ETA
+    M3->>DB: UPDATE orders -> FULFILLING (tracking/ETA)
+    M3->>MQ: order.fulfillment.requested
+  else falha
+    PAY-->>M3: FAILED
+    M3->>M3: Retry x3 + DLQ
+  end

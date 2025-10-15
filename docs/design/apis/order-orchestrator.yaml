@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: Order Orchestrator API
+  version: 1.1.0
+  description: >
+    M3 Caixa – Webhooks de pedidos, seleção de fornecedor global por SLA/margem, integração com 7 métodos de pagamento a fornecedor, fulfillment e reconciliação.
+    Multi-loja: paths escopados por /stores/{store_id}.
+servers:
+  - url: https://api.example.com/orders
+security:
+  - oauth2: [orders.read, orders.write]
+  - apiKey: []
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/realms/main/protocol/openid-connect/token
+          scopes:
+            orders.read: Leitura de pedidos/status
+            orders.write: Orquestração/fulfillment/pagamentos fornecedor
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    SupplierSelection:
+      type: object
+      properties:
+        supplier_id: { type: string }
+        supplier_country: { type: string }
+        estimated_delivery_days: { type: integer }
+        shipping_cost_usd: { type: number, format: float }
+        total_cost_usd: { type: number, format: float }
+        margin_check_passed: { type: boolean }
+        payment_method_for_supplier:
+          type: string
+          enum: ["CORPORATE_CARD_3DS", "SWIFT", "PAYPAL_BUSINESS", "ALIPAY", "WISE_BUSINESS", "REVOLUT_BUSINESS", "PIX_REGIONAL"]
+    OrderStatus:
+      type: object
+      properties:
+        order_id: { type: string }
+        status: { type: string, enum: ["RECEIVED", "PROCESSING", "FULFILLING", "SHIPPED", "DELIVERED", "FAILED"] }
+        tracking_id: { type: string }
+        carrier: { type: string }
+        shipping_method: { type: string }
+        destination_country: { type: string }
+        destination_region: { type: string }
+        eta_days: { type: integer }
+        supplier_selection: { $ref: "#/components/schemas/SupplierSelection" }
+    FulfillRequest:
+      type: object
+      properties:
+        payment_methods_for_supplier:
+          type: array
+          items:
+            type: string
+            enum: ["CORPORATE_CARD_3DS", "SWIFT", "PAYPAL_BUSINESS", "ALIPAY", "WISE_BUSINESS", "REVOLUT_BUSINESS", "PIX_REGIONAL"]
+          example:
+            - "CORPORATE_CARD_3DS"
+            - "WISE_BUSINESS"
+            - "PAYPAL_BUSINESS"
+        pricing_rule:
+          type: object
+          properties:
+            product_margin_pct: { type: number, format: float, default: 5 }
+            delivery_margin_pct: { type: number, format: float, default: 1 }
+            currency: { type: string, default: "USD" }
+paths:
+  /stores/{store_id}/webhooks/shopify/orders:
+    post:
+      summary: Webhook de pedido aprovado (Shopify)
+      security:
+        - apiKey: []
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Payload de webhook (resumido)
+              properties:
+                id: { type: string }
+                created_at: { type: string, format: date-time }
+                customer:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    email: { type: string, format: email }
+                    destination_country: { type: string }
+                    destination_region: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id: { type: string }
+                      quantity: { type: integer }
+                      price_usd: { type: number, format: float }
+      responses:
+        "202":
+          description: Pedido recebido para processamento
+  /stores/{store_id}/orders/{id}/fulfill:
+    post:
+      summary: Iniciar seleção de fornecedor e fulfillment
+      security:
+        - oauth2: [orders.write]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FulfillRequest" }
+      responses:
+        "200":
+          description: Seleção de fornecedor e status inicial
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrderStatus" }
+  /stores/{store_id}/orders/{id}/status:
+    get:
+      summary: Consultar status do pedido
+      security:
+        - oauth2: [orders.read]
+      parameters:
+        - in: path
+          name: store_id
+          required: true
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Status do pedido
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrderStatus" }

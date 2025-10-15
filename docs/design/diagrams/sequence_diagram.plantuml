@@ -1,0 +1,40 @@
+@startuml
+title Fluxos de Chamadas – CRUD & Inicialização
+
+actor "Scheduler (Airflow)" as Airflow
+participant "Prospector API" as M1
+participant "Catalog API" as M2
+participant "Orders API" as M3
+database "PostgreSQL" as PG
+queue "RabbitMQ" as MQ
+participant "Shopify/Nuvemshop" as ECOMM
+participant "Fornecedores" as SUP
+participant "Pagamentos Fornecedor (7 métodos)" as PAY
+
+Airflow -> M1: POST /signals (batch)
+M1 -> PG: CREATE ProductSignal[*]
+M1 -> M1: IA scoring (ETA+margem+tendência+concorrência)
+M1 -> PG: CREATE ProductCandidate[*]
+M1 -> MQ: Publish product.approved
+
+MQ -> M2: product.approved
+M2 -> PG: READ ProductCandidate
+M2 -> M2: Calcular preço USD (PricingRule 5%+1%)
+M2 -> PG: CREATE Product
+M2 -> ECOMM: CREATE product (Shopify/Nuvemshop)
+M2 -> PG: UPDATE Product.listing_status=PUBLISHED
+
+ECOMM -> M3: Webhook Order (CREATE)
+M3 -> PG: CREATE Order(status=RECEIVED)
+M3 -> M3: Selecionar fornecedor (menor ETA respeitando margem)
+M3 -> PAY: Solicitar pagamento fornecedor (7 métodos)
+alt sucesso
+  PAY --> M3: OK + reconciliation_ref
+  M3 -> SUP: CREATE supplier order
+  SUP --> M3: tracking_id + ETA
+  M3 -> PG: UPDATE Order(status=FULFILLING, tracking, eta_days)
+else falha
+  PAY --> M3: FAILED
+  M3 -> M3: Retry x3 (backoff) + DLQ
+end
+@enduml

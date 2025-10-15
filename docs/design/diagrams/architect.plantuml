@@ -1,0 +1,87 @@
+@startuml
+title Arquitetura por Módulos – Dropshipping 100% Autônomo
+
+rectangle "Frontend (Protótipo Web)\nShadcn-UI/TS/Tailwind" as FE
+cloud "Auth (Keycloak OAuth2/OIDC)" as KC
+database "PostgreSQL" as PG
+queue "RabbitMQ" as MQ
+node "Redis (Rate limit/Cache)" as RD
+storage "S3/MinIO (Imagens)" as S3
+node "Vault (Segredos)" as VT
+node "Observabilidade\nOpenTelemetry/Prometheus/Grafana/Loki/Alertmanager" as OBS
+
+package "M1 Product Prospector (Python)" as M1 {
+  [ETL Scraping/Coleta]
+  [IA Scoring (OpenAI/Dialogflow)]
+}
+
+package "M2 Catalog Automation (FastAPI)" as M2 {
+  [Enriquecimento/SEO]
+  [Precificação (5%+1%)]
+  [Publicação Shopify/Nuvemshop]
+}
+
+package "M3 Order Orchestrator (FastAPI)" as M3 {
+  [Webhooks]
+  [Seleção Fornecedor Global]
+  [Pagamento Fornecedor (7 métodos)]
+  [Fulfillment]
+  [Reconciliação/Auditoria]
+}
+
+package "M4 Support Bot (FastAPI + Assistants)" as M4 {
+  [Chatbot/KB]
+  [Consulta Status/ETA]
+  [Handoff Humano]
+}
+
+cloud "Shopify Admin API\n+ Webhooks" as SHOP
+cloud "Nuvemshop API\n+ Webhooks" as NUV
+cloud "Gateways de Pagamento\nStripe/Mercado Pago" as PAY
+cloud "Fornecedores\nAliExpress/DSers/Globais" as SUP
+cloud "Serviços de Imagem\nremove.bg" as IMG
+
+FE --> KC
+FE --> M1
+FE --> M2
+FE --> M3
+FE --> M4
+
+M1 --> PG
+M1 --> MQ
+M1 --> S3
+
+M2 --> PG
+M2 --> MQ
+M2 --> RD
+M2 --> S3
+
+M3 --> PG
+M3 --> MQ
+M3 --> RD
+
+M4 --> PG
+M4 --> MQ
+
+M1 --> SHOP
+M1 --> NUV
+M2 --> SHOP
+M2 --> NUV
+M3 --> SHOP
+M3 --> NUV
+
+M3 --> PAY
+M3 --> SUP
+M2 --> IMG
+
+KC .. VT
+M1 .. VT
+M2 .. VT
+M3 .. VT
+M4 .. VT
+
+M1 .. OBS
+M2 .. OBS
+M3 .. OBS
+M4 .. OBS
+@enduml

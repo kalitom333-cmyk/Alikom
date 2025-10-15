@@ -1,0 +1,55 @@
+flowchart LR
+  subgraph Users
+    Admin[Admin de Marketplace]
+    Seller[Lojista/Operador]
+    Buyer[Cliente Final]
+  end
+
+  subgraph Frontend
+    FE[Protótipo Web (Shadcn-UI, i18n 10 idiomas)\n/localStorage fallback]
+  end
+
+  subgraph Auth
+    KC[Keycloak OAuth2/OIDC]
+    SA[Supabase Auth (opcional)]
+  end
+
+  subgraph Core Services
+    M5[Marketplace Service]
+    M1[Prospector]
+    M2[Catalog]
+    M3[Orders]
+    M4[Support Bot]
+  end
+
+  subgraph Data
+    PG[PostgreSQL]
+    MQ[RabbitMQ]
+    RD[Redis]
+    S3[(S3/MinIO)]
+    SPB[(Supabase com RLS por loja - opcional)]
+  end
+
+  FE --> KC
+  FE --> SA
+  FE --> M5
+  FE --> M1
+  FE --> M2
+  FE --> M3
+  FE --> M4
+
+  M5 --- PG
+  M1 --- PG
+  M2 --- PG
+  M3 --- PG
+  M4 --- PG
+  M1 --- MQ
+  M2 --- MQ
+  M3 --- MQ
+  M4 --- MQ
+  M2 --- RD
+  M3 --- RD
+  M1 --- S3
+  M2 --- S3
+
+  M5 -.RLS/CRUD.-> SPB

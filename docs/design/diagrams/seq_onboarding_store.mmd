@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  actor Admin as Admin de Marketplace
+  participant FE as Frontend
+  participant M5 as Marketplace API
+  participant SA as Supabase (opcional)
+  participant DB as PostgreSQL
+
+  Admin->>FE: Criar loja (nome, idioma, margens)
+  FE->>M5: POST /stores { name, default_language, pricing_rule }
+  M5->>DB: INSERT stores
+  M5-->>FE: 201 Store
+  FE->>M5: POST /stores/{id}/members { user_id, role=admin }
+  M5->>DB: INSERT store_members
+  par Supabase habilitado?
+    FE->>SA: Persistir configurações iniciais (RLS por loja)
+    SA-->>FE: OK
+  end

@@ -1,0 +1,133 @@
+flowchart LR
+  subgraph User
+    U[Cliente / Operador]
+  end
+
+  subgraph Frontend
+    FE[Protótipo Web (Shadcn-UI)]
+  end
+
+  subgraph Auth
+    KC[Keycloak (OAuth2/OIDC)]
+  end
+
+  subgraph Security
+    VA[Vault (Segredos)]
+  end
+
+  subgraph Observability
+    OTEL[OpenTelemetry]
+    PM[Prometheus]
+    GF[Grafana]
+    LK[Loki]
+    AL[Alertmanager]
+  end
+
+  subgraph Infra
+    PG[PostgreSQL]
+    RD[Redis]
+    MQ[RabbitMQ]
+    S3[(S3/MinIO)]
+  end
+
+  subgraph M1
+    M1S[Product Prospector Service]
+  end
+
+  subgraph M2
+    M2S[Catalog Automation Service]
+  end
+
+  subgraph M3
+    M3S[Order Orchestrator Service]
+  end
+
+  subgraph M4
+    M4S[Support Bot Service]
+  end
+
+  subgraph Ecomm
+    SH[Shopify API]
+    NV[Nuvemshop API]
+  end
+
+  subgraph Payments
+    ST[Stripe]
+    MP[Mercado Pago]
+  end
+
+  subgraph Suppliers
+    AX[AliExpress/DSers]
+    WW[Fornecedores globais]
+  end
+
+  subgraph SupplierPayments
+    P1[Corporate Card 3DS]
+    P2[SWIFT]
+    P3[PayPal Business]
+    P4[Alipay]
+    P5[Wise Business]
+    P6[Revolut Business]
+    P7[Pix/Local]
+  end
+
+  U --> FE
+  FE --> KC
+  FE --> M1S
+  FE --> M2S
+  FE --> M3S
+  FE --> M4S
+
+  KC --- VA
+  M1S --- VA
+  M2S --- VA
+  M3S --- VA
+  M4S --- VA
+
+  M1S --- PG
+  M2S --- PG
+  M3S --- PG
+  M4S --- PG
+
+  M1S --- MQ
+  M2S --- MQ
+  M3S --- MQ
+  M4S --- MQ
+
+  M2S --- RD
+  M3S --- RD
+
+  M2S --- S3
+  M1S --- S3
+
+  M1S --> SH
+  M2S --> SH
+  M3S --> SH
+
+  M1S --> NV
+  M2S --> NV
+  M3S --> NV
+
+  M3S --> ST
+  M3S --> MP
+
+  M3S --> AX
+  M3S --> WW
+
+  M3S --> P1
+  M3S --> P2
+  M3S --> P3
+  M3S --> P4
+  M3S --> P5
+  M3S --> P6
+  M3S --> P7
+
+  M1S -. logs/metrics/traces .-> OTEL
+  M2S -. logs/metrics/traces .-> OTEL
+  M3S -. logs/metrics/traces .-> OTEL
+  M4S -. logs/metrics/traces .-> OTEL
+
+  OTEL --> PM
+  PM --> GF
+  OTEL --> LK
+  OTEL --> AL

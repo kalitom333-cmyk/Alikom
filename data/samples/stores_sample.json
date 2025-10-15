@@ -1,0 +1,171 @@
+[
+  {
+    "store_id": "ST0001",
+    "store_name": "Global Store 1",
+    "owner_name": "Owner Placeholder",
+    "country": "United States",
+    "region": "Americas",
+    "supported_languages": [
+      "en",
+      "es",
+      "pt-BR"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0002",
+    "store_name": "Global Store 2",
+    "owner_name": "Owner Placeholder",
+    "country": "Germany",
+    "region": "Europe",
+    "supported_languages": [
+      "en",
+      "fr",
+      "es",
+      "ru"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0003",
+    "store_name": "Global Store 3",
+    "owner_name": "Owner Placeholder",
+    "country": "Singapore",
+    "region": "Asia",
+    "supported_languages": [
+      "en",
+      "zh-CN",
+      "ja",
+      "ru"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0004",
+    "store_name": "Global Store 4",
+    "owner_name": "Owner Placeholder",
+    "country": "Brazil",
+    "region": "Americas",
+    "supported_languages": [
+      "en",
+      "es",
+      "pt-BR"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0005",
+    "store_name": "Global Store 5",
+    "owner_name": "Owner Placeholder",
+    "country": "Australia",
+    "region": "Oceania",
+    "supported_languages": [
+      "en",
+      "ja"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0006",
+    "store_name": "Global Store 6",
+    "owner_name": "Owner Placeholder",
+    "country": "South Africa",
+    "region": "Africa",
+    "supported_languages": [
+      "en",
+      "fr"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0007",
+    "store_name": "Global Store 7",
+    "owner_name": "Owner Placeholder",
+    "country": "United Kingdom",
+    "region": "Europe",
+    "supported_languages": [
+      "en",
+      "fr",
+      "es",
+      "ru"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0008",
+    "store_name": "Global Store 8",
+    "owner_name": "Owner Placeholder",
+    "country": "Canada",
+    "region": "Americas",
+    "supported_languages": [
+      "en",
+      "fr",
+      "es"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0009",
+    "store_name": "Global Store 9",
+    "owner_name": "Owner Placeholder",
+    "country": "India",
+    "region": "Asia",
+    "supported_languages": [
+      "en",
+      "hi",
+      "bn",
+      "ru"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0010",
+    "store_name": "Global Store 10",
+    "owner_name": "Owner Placeholder",
+    "country": "Japan",
+    "region": "Asia",
+    "supported_languages": [
+      "en",
+      "ja",
+      "ru"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0011",
+    "store_name": "Global Store 11",
+    "owner_name": "Owner Placeholder",
+    "country": "France",
+    "region": "Europe",
+    "supported_languages": [
+      "en",
+      "fr",
+      "ru"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  },
+  {
+    "store_id": "ST0012",
+    "store_name": "Global Store 12",
+    "owner_name": "Owner Placeholder",
+    "country": "Mexico",
+    "region": "Americas",
+    "supported_languages": [
+      "en",
+      "es"
+    ],
+    "currency": "USD",
+    "created_at": "2025-10-13T00:00:00Z"
+  }
+]
